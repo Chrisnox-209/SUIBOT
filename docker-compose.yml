@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  suibot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: suibot
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./.env:/app/.env:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Service de backup SQLite (optionnel)
+  # db-backup:
+  #   image: alpine:3.19
+  #   volumes:
+  #     - ./data:/data
+  #     - ./backups:/backups
+  #   command: >
+  #     sh -c "while true; do
+  #       cp /data/suibot.db /backups/suibot_$(date +%Y%m%d_%H%M%S).db;
+  #       find /backups -name '*.db' -mtime +7 -delete;
+  #       sleep 86400;
+  #     done"
